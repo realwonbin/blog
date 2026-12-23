@@ -69,10 +69,16 @@ export function getAllPosts(): Post[] {
 
             // Ensure excerpt exists
             let excerpt = matterResult.data.excerpt || '';
+
             if (!excerpt) {
-                // Fallback: take first 150 chars of text content
-                const plainText = matterResult.content.replace(/<[^>]+>/g, '').replace(/[#*_~`>\[\]\(\)]/g, ' ').trim();
-                excerpt = plainText.substring(0, 150) + (plainText.length > 150 ? '...' : '');
+                 const plainText = matterResult.content
+                  .replace(/!\[[^\]\r\n]*\]\((?:[^()\r\n]|\([^()\r\n]*\))*\)/g, ' ')
+                    .replace(/<[^>]+>/g, ' ')
+                   .replace(/[#*_~`>\[\]()]/g, ' ')
+                   .replace(/\s+/g, ' ')
+                   .trim();
+
+             excerpt = plainText.substring(0, 150) + (plainText.length > 150 ? '...' : '');
             }
 
             // Automatically extract thumbnail from content
